@@ -10,6 +10,12 @@ npx skills add https://github.com/bchurlinov/hostinger-vps-dokploy --skill hosti
 
 Add `-a codex` or `-a claude-code` to select your agent. Add `-g` to install for all your projects. You can also copy the entire `skills/hostinger-vps-dokploy` folder into your agent's skills directory.
 
+## Hostinger access and credentials
+
+At the start, the agent tells you whether it can use an existing Hostinger MCP connection or will guide you through hPanel. A configured MCP can help verify the VPS, firewall, backups, and pending actions. Installing the skill does not install or configure the MCP. The agent also tells you if a step needs SSH access.
+
+The agent may ask for details such as the VPS ID, IP address, domain, or SSH alias. When a step requires a password, token, or recovery code, it tells you where to enter or store it yourself. Keep passwords, API tokens, private SSH keys, and recovery codes out of the chat.
+
 ## What a typical setup looks like
 
 Start a new chat and say, “Use the hostinger-vps-dokploy skill to walk me through setting up a fresh VPS.”
