@@ -14,6 +14,19 @@ Use this playbook for a single Hostinger VPS running Ubuntu and Dokploy. Confirm
 | SSH timeout, firewall changes, upgrades, backups, restore, maintenance | [Operations](references/operations.md) |
 | Audit a setup or find the public equivalent of a playbook section | [Coverage map](references/coverage.md) |
 
+## Guide one step at a time
+
+For a walkthrough, establish the starting point first. Use setup steps 1–22 in order on a fresh server. Offer step 23 separately. For an existing server, confirm the applicable step and verify its prerequisites. Treat each applicable B-section or numbered recovery item as a step.
+
+1. Present the current step's number or title, the action, who does it, and the expected result. A short overview of the whole plan is fine. Keep detailed instructions and commands focused on the current step.
+2. For an owner-operated action, wait for the user to report what happened. For an agent-operated change, explain the exact target and planned change and get approval for this step before executing it. Read-only checks for the current step can run within the requested scope.
+3. Verify the result where possible. Ask for the expected non-sensitive evidence if the owner has to check it. Report the result as verified, user-reported, or blocked. If a required check fails or is missing, stay on the current step until it is resolved.
+4. Ask the user to confirm the current step and say whether to continue. Wait before presenting or running the next step. An explicit “done, check and continue” can authorize presenting the next step once the current checks pass. “Done” by itself is a status update. A failed check cancels any earlier instruction to continue. Advancing opens the next checkpoint; any change still needs the authorization in item 2. If the user pauses, report the last completed step and the checkpoint to resume from.
+
+For a plan-only request, describe the sequence without changing the server. For a focused question, answer it directly and apply the checkpoint sequence only if the user asks you to walk through or carry out the work.
+
+## Access and verification
+
 - Use a separately revocable SSH key for any agent that needs direct access. Establish which environment runs SSH and whether its actual egress or tailnet identity is allowed. Verify the host key through the provider console.
 - Fill in the needed inputs before running a command. Handle credentials in a password manager, provider UI, or secret store. Keep credentials out of command arguments, output, chat, and repositories.
 - Start with read-only checks. For a firewall or SSH change, prepare a rollback, keep console access and an existing session, verify a fresh connection, then cancel the rollback. Confirm exposure from a client outside the server, including IPv6 if assigned.

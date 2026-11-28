@@ -1,17 +1,28 @@
 # Hostinger VPS + Dokploy
 
-An agent skill and human-readable runbook for setting up and operating Dokploy on a single Hostinger VPS running Ubuntu 24.04 LTS. It covers the provider and host firewalls, SSH, deployment through Traefik, backups, and recovery. The hPanel workflow works without a Hostinger MCP connection.
+This skill guides you through setting up, securing, and running Dokploy on a single Hostinger VPS with Ubuntu 24.04 LTS. Use it to build a fresh server, deploy a web app or worker, set up backups, or troubleshoot an existing install. You can follow the guide in Hostinger's hPanel. A Hostinger MCP connection is optional.
 
 ## Install and use
 
-Download or clone this repository and copy the entire `skills/hostinger-vps-dokploy` folder to the skills directory for your agent.
+```bash
+npx skills add https://github.com/bchurlinov/hostinger-vps-dokploy --skill hostinger-vps-dokploy
+```
 
-| Agent | All projects | One project |
-| --- | --- | --- |
-| Codex | `~/.agents/skills/` | `.agents/skills/` |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+Add `-a codex` or `-a claude-code` to select your agent. Add `-g` to install for all your projects. You can also copy the entire `skills/hostinger-vps-dokploy` folder into your agent's skills directory.
 
-Start a new session and ask, for example, “Use the hostinger-vps-dokploy skill to walk me through setting up a fresh VPS. Draft the plan first.” You can also use the runbook directly.
+## What a typical setup looks like
+
+Start a new chat and say, “Use the hostinger-vps-dokploy skill to walk me through setting up a fresh VPS.”
+
+1. **Pick the server.** The agent confirms which VPS you're working on, what you want to do, and whether you'll use hPanel, SSH, or both. If you don't have a VPS yet, it walks you through what to select in hPanel.
+2. **Secure access.** Set up SSH keys and the Hostinger firewall, install Ubuntu, then verify SSH and configure the server firewall.
+3. **Install Dokploy.** Install Docker and Dokploy, create the first admin through a private SSH tunnel, then set up HTTPS and close the direct panel port.
+4. **Prepare for recovery.** Configure backups and monitoring, save the recovery details, and verify that access and backups work. Tailscale is an optional way to make SSH private.
+5. **Deploy an app.** If that's part of your task, the agent guides you through pulling an image, setting up the domain and health check, and verifying the rollout. It can also help with workers, scheduled jobs, and rollbacks.
+
+The agent presents one runbook step at a time. It tells you what to do or what it proposes to run, and how you'll know it worked. When you finish a step yourself, you can say “Done, please check and continue.” The agent verifies what it can and advances only after the required checks pass and you've confirmed you want to continue. You can follow along without granting the agent server access.
+
+## Read the runbook
 
 - [Skill entry point](skills/hostinger-vps-dokploy/SKILL.md)
 - [Server setup, steps 1–23](skills/hostinger-vps-dokploy/references/setup.md)

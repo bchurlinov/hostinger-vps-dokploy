@@ -6,9 +6,11 @@ Follow steps 1–22 in order for a fresh single-node VPS. Step 23 is optional. I
 
 ### 1. Secure the Hostinger account
 
-Enable MFA, save recovery codes, and confirm access to the owner account and VPS console. Inventory any existing VPS, and confirm the server you intend to provision or reinstall.
+Enable MFA, save recovery codes, and confirm access to the owner account. If a VPS already exists, identify it and confirm you can reach its console. If the account has no VPS, verify the account setup before moving to step 2.
 
 ### 2. Record the inputs
+
+If you don't have a VPS yet, have the owner select and provision one in hPanel. If provisioning requires choosing an image, select plain Ubuntu 24.04 LTS. If the wizard supports key enrollment and the owner already has a dedicated operator key, enroll its public key. Otherwise, prepare the keys in step 3 and enroll them in step 6. Confirm that the owner can open the provider console. Complete the firewall step before the first public SSH login or any app setup.
 
 Record the VPS name and ID, public IPv4 and any IPv6, public interface, OS image, operator source IPs or CIDRs, SSH usernames and aliases, panel and app domains, ACME contact, Docker and Dokploy versions, and maintenance timezone. Record the backup region, bucket and prefix, retention, and where recovery credentials live. Save only identifiers and references to secrets in the operator notes.
 
@@ -16,7 +18,7 @@ Use placeholders such as `VPS_IP`, `SSH_ALIAS`, and `panel.example.com` in plans
 
 ### 3. Create SSH keys
 
-Generate a passphrase-protected Ed25519 key for the operator and a separate, revocable key if an agent needs access. Assign explicit identities in local SSH config with `IdentitiesOnly yes`. Share public keys only. Confirm the operator can log in independently of the agent.
+Generate a passphrase-protected Ed25519 key for the operator and a separate, revocable key if an agent needs access. Assign explicit identities in local SSH config with `IdentitiesOnly yes`. Share public keys only. Test independent operator access in step 6 after the firewall is active and the keys are enrolled.
 
 For example, generate an operator key with `ssh-keygen -t ed25519 -f ~/.ssh/hostinger-vps-operator -C hostinger-vps-operator`. Choose an unused file name. Enroll the corresponding `.pub` file only, using the console or an existing verified login.
 
@@ -26,7 +28,7 @@ In hPanel → VPS → Security → Firewall, create and activate a group on the 
 
 ### 5. Install Ubuntu
 
-For a fresh VPS, select plain Ubuntu 24.04 LTS in hPanel and enroll the operator key with the image if supported. The owner carries out any reinstall after confirming that it erases the target disk and that the required backups can be recovered. Keep the provider firewall active during provisioning.
+For a fresh VPS, confirm plain Ubuntu 24.04 LTS is installed or select it in hPanel and enroll the operator key with the image if supported. If the fresh VPS already has the correct image, verify it and mark this step complete without reinstalling. The owner carries out any reinstall after confirming that it erases the target disk and that the required backups can be recovered. Keep the provider firewall active during installation or reinstallation.
 
 ### 6. Verify the host key and enroll identities
 
