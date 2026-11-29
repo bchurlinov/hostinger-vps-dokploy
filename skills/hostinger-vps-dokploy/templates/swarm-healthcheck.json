@@ -1,0 +1,7 @@
+{
+  "Test": ["CMD", "node", "-e", "fetch('http://127.0.0.1:<APP_PORT>/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"],
+  "Interval": 30000000000,
+  "Timeout": 10000000000,
+  "StartPeriod": 30000000000,
+  "Retries": 3
+}

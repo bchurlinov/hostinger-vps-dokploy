@@ -1,0 +1,6 @@
+# Agent test runs (answers and grades), regenerated on every run
+tests/agent/results/
+.DS_Store
+
+# Your own private words for tests/config/lint_docs.py (never committed)
+tests/config/private-denylist.txt

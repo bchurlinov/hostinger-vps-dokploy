@@ -1,0 +1,36 @@
+#!/usr/sbin/nft -f
+# Install as: /etc/<name>/firewall.nft   (phase 3, step 13). Replace <name> and <PUBLIC_IF> (from `ip -br addr`).
+# Host firewall, layer 2. Own table only: never "flush ruleset" (it would delete Docker's and fail2ban's tables).
+# The first two lines make a reload replace this table atomically.
+#
+# Several tables can hook the same point. An accept here only passes the packet on to Docker's and fail2ban's
+# rules; a drop is final. So this table can only take away, never open.
+table inet <name>
+delete table inet <name>
+
+table inet <name> {
+    chain input {
+        type filter hook input priority filter - 10; policy accept;
+        iifname != "<PUBLIC_IF>" accept
+        ct state established,related accept
+        # After the optional Tailscale step: change { 22, 80, 443 } to { 80, 443 }.
+        meta nfproto ipv4 tcp dport { 22, 80, 443 } accept
+        # Optional with Tailscale, for direct (non-relayed) tailnet connections:
+        # meta nfproto ipv4 udp dport 41641 accept
+        # Only if <PUBLIC_IF> gets its IPv4 address by DHCP (check: grep -rn dhcp4 /etc/netplan/):
+        # meta nfproto ipv4 udp sport 67 udp dport 68 accept
+        meta nfproto ipv4 icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } accept
+        meta nfproto ipv6 icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, echo-request, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+        counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter - 10; policy accept;
+        iifname != "<PUBLIC_IF>" accept
+        ct state established,related accept
+        # Docker rewrites the destination (DNAT) before this chain, so match the ORIGINAL port.
+        # Only Traefik (80/443) may receive new connections; any port published by mistake is dropped.
+        meta nfproto ipv4 meta l4proto tcp ct original proto-dst { 80, 443 } accept
+        counter drop
+    }
+}

@@ -1,0 +1,83 @@
+# Save as .github/workflows/deploy.yml in the app repository (deploy.md, B6).
+# Builds the image in GitHub (not on the VPS), pushes it to GHCR tagged with the commit SHA, then pins each
+# Dokploy app to that tag and deploys it: the web app first, then each worker, so they never run different code.
+#
+# Repository settings (GitHub → repo → Settings → Secrets and variables → Actions):
+#   Variables: DOKPLOY_URL=https://<PANEL_DOMAIN>, then DOKPLOY_DEPLOY_ENABLED=true LAST
+#   Secrets:   DOKPLOY_API_KEY, DOKPLOY_WEB_APPLICATION_ID, DOKPLOY_WORKER_APPLICATION_ID (optional)
+# Application IDs: the last part of the app's URL in the Dokploy panel.
+name: Build and deploy image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false        # serialize deploys to the same environment
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64     # match the VPS architecture (Hostinger KVM: amd64)
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy on Dokploy
+        if: ${{ github.ref == 'refs/heads/main' && vars.DOKPLOY_DEPLOY_ENABLED == 'true' }}
+        env:
+          DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          WEB_APPLICATION_ID: ${{ secrets.DOKPLOY_WEB_APPLICATION_ID }}
+          WORKER_APPLICATION_ID: ${{ secrets.DOKPLOY_WORKER_APPLICATION_ID }}
+          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+        # Pin each app to this commit's immutable tag first, so the deploy can't reuse a cached :main and the panel
+        # always shows which commit is live. Rollback = set the image to an older :<sha> and deploy.
+        # Retries: runners are sometimes dropped on the way to the VPS. Both calls are safe to repeat.
+        # The worker goes after the web app, so a failed web deploy stops the job before the apps drift apart.
+        run: |
+          dokploy() {
+            curl --fail-with-body -sS -X POST "${DOKPLOY_URL}/api/$1" \
+              --connect-timeout 20 --max-time 120 \
+              --retry 5 --retry-all-errors --retry-delay 15 \
+              -H "Content-Type: application/json" \
+              -H "x-api-key: ${DOKPLOY_API_KEY}" \
+              -d "$2"
+            echo
+          }
+
+          deploy_app() {
+            echo "Deploying $1 -> ${IMAGE}"
+            dokploy application.update "$(jq -n --arg id "$2" --arg image "$IMAGE" '{applicationId: $id, dockerImage: $image}')"
+            dokploy application.deploy "$(jq -n --arg id "$2" --arg title "${GITHUB_SHA::7}" '{applicationId: $id, title: $title}')"
+          }
+
+          deploy_app web "$WEB_APPLICATION_ID"
+
+          if [ -n "$WORKER_APPLICATION_ID" ]; then
+            deploy_app worker "$WORKER_APPLICATION_ID"
+          else
+            echo "::warning::DOKPLOY_WORKER_APPLICATION_ID is not set; no worker deployed"
+          fi

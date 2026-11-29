@@ -1,0 +1,16 @@
+# Install as: /etc/fail2ban/jail.d/<name>.local   (phase 3, step 9)
+# Ubuntu's defaults-debian.conf already sets banaction = nftables and backend = systemd. Don't edit it.
+[DEFAULT]
+# Never ban yourself. Update <OWNER_IP> whenever the Hostinger firewall's SSH rule changes.
+# After the optional Tailscale step, append: 100.64.0.0/10 fd7a:115c:a1e0::/48
+ignoreip = 127.0.0.1/8 ::1 <OWNER_IP>
+findtime = 10m
+maxretry = 5
+bantime = 1h
+bantime.increment = true
+bantime.maxtime = 1w
+
+[sshd]
+enabled = true
+# aggressive also counts pre-auth disconnects and scanners, not only wrong passwords
+mode = aggressive

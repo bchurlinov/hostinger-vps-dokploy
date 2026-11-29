@@ -1,0 +1,8 @@
+{
+  "Parallelism": 1,
+  "Delay": 10000000000,
+  "FailureAction": "rollback",
+  "Monitor": 60000000000,
+  "MaxFailureRatio": 0,
+  "Order": "start-first"
+}

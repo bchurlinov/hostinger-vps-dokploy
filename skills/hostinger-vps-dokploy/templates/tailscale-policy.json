@@ -1,0 +1,8 @@
+{
+  "tagOwners": {
+    "tag:server": ["autogroup:admin"]
+  },
+  "grants": [
+    { "src": ["autogroup:admin"], "dst": ["tag:server"], "ip": ["tcp:22"] }
+  ]
+}

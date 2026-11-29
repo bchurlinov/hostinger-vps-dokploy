@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListBucketFromVpsOnly",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": "arn:aws:s3:::<BACKUP_BUCKET>",
+      "Condition": { "IpAddress": { "aws:SourceIp": ["<VPS_IPV4>/32", "<VPS_IPV6>/128"] } }
+    },
+    {
+      "Sid": "ReadWriteObjectsFromVpsOnly",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Resource": "arn:aws:s3:::<BACKUP_BUCKET>/*",
+      "Condition": { "IpAddress": { "aws:SourceIp": ["<VPS_IPV4>/32", "<VPS_IPV6>/128"] } }
+    },
+    {
+      "Sid": "NeverAllowHistoryOrBucketChanges",
+      "Effect": "Deny",
+      "Action": ["s3:DeleteObjectVersion", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration", "s3:DeleteBucket", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy"],
+      "Resource": ["arn:aws:s3:::<BACKUP_BUCKET>", "arn:aws:s3:::<BACKUP_BUCKET>/*"]
+    }
+  ]
+}

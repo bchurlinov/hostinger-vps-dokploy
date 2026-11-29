@@ -1,0 +1,13 @@
+// Install as: /etc/apt/apt.conf.d/52unattended-upgrades-<name>   (phase 3, step 10)
+// Your overrides. Never edit 50unattended-upgrades: package updates replace it.
+// Allowed origins stay Ubuntu's default: <codename>-security + ESM only.
+// Docker comes from its own repo and is held, so it is never upgraded here.
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "<REBOOT_TIME_UTC>";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+// Optional, after the Tailscale step: also take Tailscale fixes nightly.
+// Find the origin with: apt-cache policy tailscale   (the o= value)
+// Unattended-Upgrade::Origins-Pattern { "origin=<value from apt-cache policy>"; };

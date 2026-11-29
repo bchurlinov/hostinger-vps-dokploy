@@ -1,0 +1,19 @@
+# Install as: /etc/systemd/system/<name>-firewall.service   (phase 3, step 13)
+# Loads the host firewall at boot, before Docker and fail2ban. Never enable Ubuntu's nftables.service:
+# its /etc/nftables.conf starts with "flush ruleset" and would delete Docker's and fail2ban's tables.
+[Unit]
+Description=Host firewall (nftables table inet <name>)
+Wants=network-pre.target
+Before=network-pre.target shutdown.target docker.service fail2ban.service
+Conflicts=shutdown.target
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/<name>/firewall.nft
+ExecReload=/usr/sbin/nft -f /etc/<name>/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet <name>
+
+[Install]
+WantedBy=sysinit.target

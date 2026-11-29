@@ -1,0 +1,23 @@
+# Append to ~/.ssh/config on the owner's computer (phase 1, step 3).
+# Windows: C:\Users\<you>\.ssh\config (OpenSSH for Windows); use full paths like C:/Users/<you>/.ssh/id_ed25519.
+# "UseKeychain" exists only on macOS. The "Host *" block below must come BEFORE the two Host blocks: it tells
+# Linux and Windows OpenSSH to ignore UseKeychain instead of refusing the whole file.
+
+Host *
+  IgnoreUnknown UseKeychain
+
+Host <name>-vps
+  HostName <VPS_IPV4>
+  User root
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  AddKeysToAgent yes
+  UseKeychain yes
+
+Host <name>-vps-agent
+  HostName <VPS_IPV4>
+  User root
+  IdentityFile ~/.ssh/<name>_vps_agent
+  IdentitiesOnly yes
+  AddKeysToAgent yes
+  UseKeychain yes

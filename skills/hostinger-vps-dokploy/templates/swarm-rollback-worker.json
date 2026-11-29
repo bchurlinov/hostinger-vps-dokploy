@@ -1,0 +1,6 @@
+{
+  "Parallelism": 1,
+  "Order": "stop-first",
+  "FailureAction": "pause",
+  "Monitor": 10000000000
+}
